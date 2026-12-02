@@ -9,6 +9,9 @@ const supabase = createSupabaseClient();
 let db = null;
 
 if (!supabase) {
+  if (process.env.VERCEL) {
+    throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables.');
+  }
   const { createDatabase } = await import('./db/connection.js');
   const { runMigrations } = await import('./db/migrate.js');
   const { loadAndValidateQuestionBank, seedQuestionsIntoDb } = await import('./services/questionBankService.js');

@@ -8,7 +8,7 @@ import { createAuthRouter } from './routes/authRoutes.js';
 import { createAdminRouter } from './routes/adminRoutes.js';
 import { createArenaRouter } from './routes/arenaRoutes.js';
 
-export function createApp({ db, emailAdapter, rateLimitOptions, getIo } = {}) {
+export function createApp({ db = null, supabase = null, emailAdapter, rateLimitOptions, getIo } = {}) {
   const app = express();
 
   app.set('trust proxy', 1);
@@ -28,7 +28,7 @@ export function createApp({ db, emailAdapter, rateLimitOptions, getIo } = {}) {
     res.status(200).json({ status: 'OK', service: 'hack-arena-server' });
   });
 
-  app.use('/api/v1/auth', createAuthRouter({ db, emailAdapter, rateLimiters }));
+  app.use('/api/v1/auth', createAuthRouter({ db, supabase, emailAdapter, rateLimiters }));
   app.use('/api/v1/admin', createAdminRouter({ db, getIo }));
   app.use('/api/v1/arena', createArenaRouter({ db, getIo }));
 

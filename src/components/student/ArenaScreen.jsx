@@ -17,7 +17,8 @@ export default function ArenaScreen({
   onComplete
 }) {
   const currentQuestion = questions[currentIndex];
-  const [timeLeft, setTimeLeft] = useState(10.0);
+  const questionDuration = currentIndex === 14 ? 20.0 : 15.0;
+  const [timeLeft, setTimeLeft] = useState(questionDuration);
   const [isAnswered, setIsAnswered] = useState(false);
   const [selectedOption, setSelectedOption] = useState(null);
   const [lastResult, setLastResult] = useState(null);
@@ -27,23 +28,23 @@ export default function ArenaScreen({
   const isEmergency = timeLeft <= 3.0 && timeLeft > 0 && !isAnswered;
   const timerRef = useRef(null);
   const emergencySirenActive = useRef(false);
-  const lastWholeSecRef = useRef(10);
+  const lastWholeSecRef = useRef(questionDuration);
 
   // Trigger Final Boss cinematic whenever entering Q15 (index 14)
   useEffect(() => {
     setShowBossCinematic(currentIndex === 14);
   }, [currentIndex]);
 
-  // Initialize and run 10-second countdown purely inside interval (no nested state updates inside updater)
+  // Initialize and run countdown purely inside interval (15s standard, 20s Final Boss)
   useEffect(() => {
     if (showBossCinematic || !currentQuestion) return;
 
-    setTimeLeft(10.0);
+    setTimeLeft(questionDuration);
     setIsAnswered(false);
     setSelectedOption(null);
     setShowResultTransition(false);
     setLastResult(null);
-    lastWholeSecRef.current = 10;
+    lastWholeSecRef.current = questionDuration;
     emergencySirenActive.current = false;
 
     const interval = 100; // 100ms ticks
@@ -123,8 +124,8 @@ export default function ArenaScreen({
     if (isCorrect) {
       soundEngine.playSuccess();
       basePoints = 100;
-      // Linear speed bonus: Up to 50 points based on remaining time out of 10s
-      speedBonus = Math.round(50 * (timeLeft / 10.0));
+      // Linear speed bonus: Up to 50 points based on remaining time out of questionDuration
+      speedBonus = Math.round(50 * (timeLeft / questionDuration));
     } else {
       soundEngine.playError();
     }
@@ -163,7 +164,7 @@ export default function ArenaScreen({
   }
 
   // Speed Bonus projection
-  const currentPotentialBonus = Math.max(0, Math.round(50 * (timeLeft / 10.0)));
+  const currentPotentialBonus = Math.max(0, Math.round(50 * (timeLeft / questionDuration)));
 
   return (
     <div className={`max-w-4xl mx-auto p-3 sm:p-5 transition-all duration-300 ${
@@ -260,7 +261,7 @@ export default function ArenaScreen({
             className={`h-full transition-all duration-100 ${
               isEmergency ? 'bg-terminal-red shadow-red-alert' : 'bg-terminal-green shadow-terminal-glow'
             }`}
-            style={{ width: `${(timeLeft / 10.0) * 100}%` }}
+            style={{ width: `${(timeLeft / questionDuration) * 100}%` }}
           />
         </div>
       </div>

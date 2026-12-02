@@ -18,7 +18,7 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
     "ROHIT_PULL_SHOT", "ANNIYAN_SYS", "VADIVELU_SEC", "KOHLI_CHASE"
   ];
 
-  const handleEmailSubmit = (e) => {
+  const handleEmailSubmit = async (e) => {
     e.preventDefault();
     setError('');
     soundEngine.playBlip();
@@ -37,11 +37,25 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const res = await fetch('/api/v1/auth/student/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: trimmed })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'FAILED TO SEND OTP');
+      }
       setStep('OTP');
       soundEngine.playSuccess();
-    }, 700);
+    } catch (err) {
+      setError(err.message || 'FAILED TO SEND OTP');
+      soundEngine.playError();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleOtpChange = (index, value) => {
@@ -75,7 +89,7 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
     }
   };
 
-  const handleOtpSubmit = (e) => {
+  const handleOtpSubmit = async (e) => {
     e.preventDefault();
     soundEngine.playBlip();
     setError('');
@@ -88,14 +102,32 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setStep('NICKNAME');
+    try {
+      const res = await fetch('/api/v1/auth/student/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: email.trim().toLowerCase(), otp: fullOtp })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'INVALID OR EXPIRED OTP');
+      }
       soundEngine.playSuccess();
-    }, 600);
+      if (data.user?.hasNickname && data.user?.nickname) {
+        onLoginSuccess(data.user);
+      } else {
+        setStep('NICKNAME');
+      }
+    } catch (err) {
+      setError(err.message || 'INVALID OR EXPIRED OTP');
+      soundEngine.playError();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleNicknameSubmit = (e) => {
+  const handleNicknameSubmit = async (e) => {
     e.preventDefault();
     soundEngine.playBlip();
     setError('');
@@ -108,15 +140,25 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      soundEngine.playSuccess();
-      onLoginSuccess({
-        email: email.trim().toLowerCase(),
-        nickname: trimmed,
-        role: 'STUDENT'
+    try {
+      const res = await fetch('/api/v1/auth/student/nickname', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ nickname: trimmed })
       });
-    }, 500);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'FAILED TO SET NICKNAME');
+      }
+      soundEngine.playSuccess();
+      onLoginSuccess(data.user);
+    } catch (err) {
+      setError(err.message || 'FAILED TO SET NICKNAME');
+      soundEngine.playError();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const setRandomNickname = () => {
@@ -247,15 +289,8 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-zinc-500 font-mono">
-                  <span>Demo Master Token: <b className="text-terminal-green">777777</b></span>
-                  <button
-                    type="button"
-                    onClick={() => setOtp(['7', '7', '7', '7', '7', '7'])}
-                    className="text-terminal-dimGreen hover:text-terminal-green underline"
-                  >
-                    Auto-Fill
-                  </button>
+                <div className="text-[11px] text-zinc-500 font-mono">
+                  <span>Enter the 6-digit OTP sent to your @care.ac.in inbox (expires in 5m).</span>
                 </div>
 
                 <div className="flex gap-2 pt-2">

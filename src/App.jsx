@@ -21,7 +21,11 @@ import { soundEngine } from './utils/soundEngine';
 export default function App() {
   // Navigation State
   // Modes: 'BOOTUP' | 'LOGIN' | 'LOBBY' | 'ARENA' | 'LEADERBOARD' | 'RESULTS' | 'DISQUALIFIED' | 'ADMIN_LOGIN' | 'ADMIN_DASHBOARD' | 'PROJECTOR'
-  const [currentScreen, setCurrentScreen] = useState('BOOTUP');
+  const [currentScreen, setCurrentScreen] = useState(() =>
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
+      ? 'ADMIN_LOGIN'
+      : 'BOOTUP'
+  );
 
   // Student State
   const [currentUser, setCurrentUser] = useState({
@@ -224,100 +228,10 @@ export default function App() {
           role={currentScreen.startsWith('ADMIN') ? 'ADMIN' : 'STUDENT'}
           nickname={currentUser?.nickname}
           strikes={strikes}
-          onSimulateCheat={currentScreen === 'ARENA' ? () => triggerTabSwitchViolation('SIMULATED_TAB_SWITCH') : null}
+          onSimulateCheat={null}
           onOpenLeaderboard={() => setShowLeaderboardModal(true)}
           onNavigate={(screen) => setCurrentScreen(screen)}
         />
-      )}
-
-      {/* Quick Architecture / Presentation Nav Switcher (Hidden in Projector mode) */}
-      {currentScreen !== 'PROJECTOR' && (
-        <div className="z-40 bg-blackout-surface/90 border-b border-terminal-green/30 px-2 py-1 text-[10px] flex items-center justify-between overflow-x-auto gap-2 backdrop-blur no-scrollbar">
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <span className="font-pixel text-[9px] text-terminal-dimGreen uppercase mr-1">SCREENS:</span>
-            
-            {/* Student screens */}
-            <button
-              onClick={() => setCurrentScreen('BOOTUP')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'BOOTUP' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Bootup
-            </button>
-            <button
-              onClick={() => setCurrentScreen('LOGIN')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'LOGIN' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Login/OTP
-            </button>
-            <button
-              onClick={() => setCurrentScreen('LOBBY')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'LOBBY' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Lobby
-            </button>
-            <button
-              onClick={() => {
-                setCurrentQuestionIndex(0);
-                setArenaKey(k => k + 1);
-                setCurrentScreen('ARENA');
-              }}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'ARENA' && currentQuestionIndex === 0 ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Arena Q1
-            </button>
-            <button
-              onClick={() => {
-                setCurrentQuestionIndex(14); // Final Boss
-                setArenaKey(k => k + 1);
-                setCurrentScreen('ARENA');
-              }}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'ARENA' && currentQuestionIndex === 14 ? 'bg-terminal-red text-blackout-bg font-bold' : 'border-terminal-red/50 text-terminal-red hover:bg-terminal-red/20'}`}
-            >
-              Final Boss (Q15)
-            </button>
-            <button
-              onClick={() => setCurrentScreen('DISQUALIFIED')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'DISQUALIFIED' ? 'bg-terminal-red text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-red'}`}
-            >
-              Disqualified
-            </button>
-            <button
-              onClick={() => setCurrentScreen('LEADERBOARD')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'LEADERBOARD' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Leaderboard
-            </button>
-            <button
-              onClick={() => setCurrentScreen('RESULTS')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'RESULTS' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Podium Results
-            </button>
-          </div>
-
-          {/* Admin Screens */}
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <span className="font-pixel text-[9px] text-zinc-500 uppercase mr-1">ADMIN:</span>
-            <button
-              onClick={() => setCurrentScreen('ADMIN_LOGIN')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'ADMIN_LOGIN' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Login
-            </button>
-            <button
-              onClick={() => setCurrentScreen('ADMIN_DASHBOARD')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'ADMIN_DASHBOARD' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-blackout-border hover:text-terminal-green'}`}
-            >
-              Dashboard
-            </button>
-            <button
-              onClick={() => setCurrentScreen('PROJECTOR')}
-              className={`px-1.5 py-0.5 border ${currentScreen === 'PROJECTOR' ? 'bg-terminal-green text-blackout-bg font-bold' : 'border-terminal-green text-terminal-green hover:bg-terminal-green/20'}`}
-            >
-              16:9 Projector
-            </button>
-          </div>
-        </div>
       )}
 
       {/* Main View Switcher */}

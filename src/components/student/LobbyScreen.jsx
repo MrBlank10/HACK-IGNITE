@@ -52,7 +52,7 @@ export default function LobbyScreen({ user, onEnterArena, liveParticipantsCount 
                 <span>TIMER / QUESTION</span>
               </div>
               <div className="font-pixel text-base text-terminal-green text-glow">
-                10 SEC
+                15 SEC
               </div>
             </div>
 
@@ -82,7 +82,7 @@ export default function LobbyScreen({ user, onEnterArena, liveParticipantsCount 
             <li className="flex items-start gap-2">
               <span className="text-terminal-green font-bold">&gt;&gt;</span>
               <span>
-                <strong className="text-terminal-green">100 Base Points:</strong> Awarded for every correct answer submitted before the 10s deadline.
+                <strong className="text-terminal-green">100 Base Points:</strong> Awarded for every correct answer submitted before the 15s deadline (20s for Final Boss).
               </span>
             </li>
             <li className="flex items-start gap-2">

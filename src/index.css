@@ -1,0 +1,228 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-color: #030503;
+  --terminal-green: #39FF14;
+  --terminal-dim-green: #13A347;
+  --terminal-red: #FF3030;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--terminal-green);
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #030503;
+  border-left: 1px solid #133513;
+}
+::-webkit-scrollbar-thumb {
+  background: #13A347;
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #39FF14;
+}
+
+/* CRT Scanlines Overlay */
+.crt-overlay {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.45) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+}
+
+/* CRT Vignette */
+.crt-vignette {
+  background: radial-gradient(
+    circle at center,
+    transparent 65%,
+    rgba(0, 0, 0, 0.75) 100%
+  );
+  pointer-events: none;
+}
+
+/* Glow Utilities */
+.text-glow {
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.6), 0 0 20px rgba(57, 255, 20, 0.3);
+}
+
+.text-glow-red {
+  text-shadow: 0 0 8px rgba(255, 48, 48, 0.7), 0 0 22px rgba(255, 48, 48, 0.4);
+}
+
+.box-glow {
+  box-shadow: 0 0 15px rgba(57, 255, 20, 0.35), inset 0 0 15px rgba(57, 255, 20, 0.08);
+}
+
+.box-glow-red {
+  box-shadow: 0 0 25px rgba(255, 48, 48, 0.6), inset 0 0 15px rgba(255, 48, 48, 0.15);
+}
+
+/* Retro Glitch Keyframes */
+@keyframes glitch-anim {
+  0% {
+    clip-path: inset(40% 0 61% 0);
+    transform: skew(0.3deg);
+  }
+  20% {
+    clip-path: inset(92% 0 1% 0);
+    transform: skew(-0.8deg);
+  }
+  40% {
+    clip-path: inset(10% 0 80% 0);
+    transform: skew(0.5deg);
+  }
+  60% {
+    clip-path: inset(70% 0 15% 0);
+    transform: skew(-0.3deg);
+  }
+  80% {
+    clip-path: inset(25% 0 58% 0);
+    transform: skew(0.8deg);
+  }
+  100% {
+    clip-path: inset(54% 0 30% 0);
+    transform: skew(0deg);
+  }
+}
+
+.glitch-active {
+  position: relative;
+}
+.glitch-active::before,
+.glitch-active::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.glitch-active::before {
+  left: 2px;
+  text-shadow: -2px 0 #FF3030;
+  clip-path: inset(0 0 0 0);
+  animation: glitch-anim 2s infinite linear alternate-reverse;
+}
+.glitch-active::after {
+  left: -2px;
+  text-shadow: -2px 0 #00F0FF;
+  clip-path: inset(0 0 0 0);
+  animation: glitch-anim 1.5s infinite linear alternate-reverse;
+}
+
+/* Red Emergency Screen Pulsing */
+@keyframes emergency-pulse {
+  0%, 100% {
+    border-color: #FF3030;
+    box-shadow: 0 0 20px rgba(255, 48, 48, 0.4), inset 0 0 20px rgba(255, 48, 48, 0.2);
+  }
+  50% {
+    border-color: #8B0000;
+    box-shadow: 0 0 45px rgba(255, 48, 48, 0.8), inset 0 0 35px rgba(255, 48, 48, 0.45);
+  }
+}
+
+.emergency-mode {
+  animation: emergency-pulse 1.4s ease-in-out infinite alternate;
+}
+
+/* Typewriter CSS Animation */
+@keyframes typewriter-reveal {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: 100%;
+  }
+}
+
+@keyframes caret-blink {
+  0%, 49% {
+    border-color: #39FF14;
+  }
+  50%, 100% {
+    border-color: transparent;
+  }
+}
+
+.typewriter-effect {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+  border-right: 2px solid #39FF14;
+  animation:
+    typewriter-reveal 1.4s steps(36, end) 1 forwards,
+    caret-blink 0.8s step-end infinite;
+}
+
+/* Pixelated Stepped Screen / Card Transition */
+@keyframes pixel-step-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    filter: contrast(2) brightness(1.6);
+  }
+  25% {
+    opacity: 0.45;
+    clip-path: inset(0 0 68% 0);
+    filter: contrast(1.8) brightness(1.3);
+  }
+  50% {
+    opacity: 0.75;
+    clip-path: inset(0 0 36% 0);
+    filter: contrast(1.4) brightness(1.15);
+  }
+  75% {
+    opacity: 0.92;
+    clip-path: inset(0 0 12% 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+
+.pixel-transition {
+  animation: pixel-step-in 0.38s steps(6, end) forwards;
+}
+
+/* Hide horizontal scrollbar in compact toolbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .crt-overlay {
+    display: none;
+  }
+}

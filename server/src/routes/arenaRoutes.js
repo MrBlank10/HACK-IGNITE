@@ -1,0 +1,122 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import {
+  ensureDefaultEvent,
+  getOrCreateStudentAssignment,
+  sanitizeAssignmentForClient
+} from '../services/assignmentService.js';
+import {
+  startOrResumeQuestion,
+  submitAnswer,
+  getLeaderboard
+} from '../services/competitionService.js';
+import { reportViolation } from '../services/antiCheatService.js';
+
+const submitSchema = z.object({
+  assignmentId: z.string().min(1, 'assignmentId is required'),
+  selectedOptionId: z.enum(['opt_1', 'opt_2', 'opt_3', 'opt_4'])
+});
+
+const violationSchema = z.object({
+  assignmentId: z.string().min(1).optional(),
+  violationType: z.string().min(1).max(64).default('VISIBILITY_HIDDEN'),
+  metadata: z.record(z.unknown()).optional()
+});
+
+export function createArenaRouter({ db, getIo = () => null }) {
+  const router = Router();
+
+  router.use(requireAuth, requireRole('STUDENT'));
+
+  // Get or create the student's persisted 15-question assignment (never exposes answer keys)
+  router.get('/assignment', (req, res) => {
+    const event = ensureDefaultEvent(db);
+    const rows = getOrCreateStudentAssignment(db, {
+      eventId: event.id,
+      userId: req.auth.sub
+    });
+
+    return res.status(200).json({
+      eventId: event.id,
+      eventStatus: event.status,
+      total: rows.length,
+      questions: rows.map(sanitizeAssignmentForClient)
+    });
+  });
+
+  // Start or resume the student's current question with server-authoritative 10s deadline
+  router.get('/current-question', (req, res) => {
+    try {
+      const event = ensureDefaultEvent(db);
+      const result = startOrResumeQuestion(db, {
+        eventId: event.id,
+        userId: req.auth.sub,
+        io: getIo()
+      });
+      return res.status(200).json({
+        eventId: event.id,
+        eventStatus: event.status,
+        ...result
+      });
+    } catch (err) {
+      return res.status(err.status || 500).json({ error: err.message });
+    }
+  });
+
+  // Submit an answer (server validates deadline, prevents duplicates, scores, and broadcasts leaderboard)
+  router.post('/submit', (req, res) => {
+    const parsed = submitSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0].message });
+    }
+
+    try {
+      const event = ensureDefaultEvent(db);
+      const result = submitAnswer(db, {
+        eventId: event.id,
+        userId: req.auth.sub,
+        assignmentId: parsed.data.assignmentId,
+        selectedOptionId: parsed.data.selectedOptionId,
+        io: getIo()
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      return res.status(err.status || 500).json({ error: err.message });
+    }
+  });
+
+  // Report browser Page Visibility violation (atomically invalidates active question & increments strike)
+  router.post('/violation', (req, res) => {
+    const parsed = violationSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0].message });
+    }
+
+    try {
+      const event = ensureDefaultEvent(db);
+      const result = reportViolation(db, {
+        eventId: event.id,
+        userId: req.auth.sub,
+        assignmentId: parsed.data.assignmentId || null,
+        violationType: parsed.data.violationType,
+        metadata: parsed.data.metadata || null,
+        io: getIo()
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      return res.status(err.status || 500).json({ error: err.message });
+    }
+  });
+
+  // Live leaderboard endpoint for students
+  router.get('/leaderboard', (req, res) => {
+    const event = ensureDefaultEvent(db);
+    return res.status(200).json({
+      eventId: event.id,
+      leaderboard: getLeaderboard(db, event.id)
+    });
+  });
+
+  return router;
+}

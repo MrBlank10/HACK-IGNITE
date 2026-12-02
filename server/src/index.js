@@ -19,11 +19,15 @@ const app = createApp({ db, emailAdapter, getIo: () => io });
 const httpServer = http.createServer(app);
 io = attachSocketIO(httpServer);
 
-// Background sweep for expired active questions
-setInterval(() => {
-  processExpiredAssignments(db, { io });
-}, 500);
+if (!process.env.VERCEL) {
+  // Background sweep for expired active questions
+  setInterval(() => {
+    processExpiredAssignments(db, { io });
+  }, 500);
 
-httpServer.listen(env.port, () => {
-  console.log(`[HACK-ARENA] Server listening on http://localhost:${env.port} (${env.nodeEnv})`);
-});
+  httpServer.listen(env.port, () => {
+    console.log(`[HACK-ARENA] Server listening on http://localhost:${env.port} (${env.nodeEnv})`);
+  });
+}
+
+export default app;

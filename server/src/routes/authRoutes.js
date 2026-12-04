@@ -39,10 +39,15 @@ const nicknameSchema = z.object({
     .regex(/^[A-Za-z0-9_]+$/, 'Nickname can only contain letters, numbers, and underscores')
 });
 
-const adminLoginSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Valid email is required'),
-  password: z.string().min(1, 'Password is required')
-});
+const adminLoginSchema = z.union([
+  z.object({
+    pin: z.string().trim().min(1, 'Admin PIN is required')
+  }),
+  z.object({
+    email: z.string().trim().toLowerCase().email('Valid email is required'),
+    password: z.string().min(1, 'Password is required')
+  })
+]);
 
 export function createAuthRouter({ db = null, supabase = null, emailAdapter, rateLimiters }) {
   const router = Router();
@@ -163,12 +168,34 @@ export function createAuthRouter({ db = null, supabase = null, emailAdapter, rat
     }
   });
 
-  // 4. Admin: Login (no public registration)
+  // 4. Admin: Login (PIN 2007 or seeded admin credentials; no public registration)
   router.post('/admin/login', rateLimiters.adminLoginLimiter, async (req, res, next) => {
     try {
       const parsed = adminLoginSchema.safeParse(req.body);
       if (!parsed.success) {
         return res.status(400).json({ error: parsed.error.issues[0].message });
+      }
+
+      if ('pin' in parsed.data) {
+        const expectedPin = process.env.ADMIN_PIN || '2007';
+        if (parsed.data.pin !== expectedPin) {
+          return res.status(401).json({ error: 'Invalid admin PIN' });
+        }
+
+        issueSessionCookie(res, {
+          sub: 'root_admin',
+          email: 'admin@care.ac.in',
+          role: 'ADMIN'
+        });
+
+        return res.status(200).json({
+          user: {
+            id: 'root_admin',
+            email: 'admin@care.ac.in',
+            name: 'ROOT_ADMIN',
+            role: 'ADMIN'
+          }
+        });
       }
 
       const { email, password } = parsed.data;

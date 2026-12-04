@@ -44,10 +44,49 @@ export default function App() {
   const [showLeaderboardModal, setShowLeaderboardModal] = useState(false);
 
   // Admin & Global State
-  const [competitionStatus, setCompetitionStatus] = useState('RUNNING');
-  const [participants, setParticipants] = useState(INITIAL_PARTICIPANTS);
-  const [incidents, setIncidents] = useState(INITIAL_INCIDENTS);
+  const [competitionStatus, setCompetitionStatus] = useState('LOBBY');
+  const [participants, setParticipants] = useState([]);
+  const [incidents, setIncidents] = useState([]);
   const [isAdminAuth, setIsAdminAuth] = useState(false);
+
+  // Poll live arena status when student is in Lobby
+  useEffect(() => {
+    if (currentScreen !== 'LOBBY') return undefined;
+    let active = true;
+    const poll = async () => {
+      try {
+        const res = await fetch('/api/v1/arena/status', { credentials: 'include' });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (data.eventStatus) setCompetitionStatus(data.eventStatus);
+      } catch {}
+    };
+    poll();
+    const id = setInterval(poll, 3000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [currentScreen]);
+
+  // Poll live admin dashboard data from Supabase
+  const fetchAdminDashboard = useCallback(async () => {
+    try {
+      const res = await fetch('/api/v1/admin/dashboard', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.eventStatus) setCompetitionStatus(data.eventStatus);
+      if (Array.isArray(data.participants)) setParticipants(data.participants);
+      if (Array.isArray(data.incidents)) setIncidents(data.incidents);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (currentScreen !== 'ADMIN_DASHBOARD' && currentScreen !== 'PROJECTOR') return undefined;
+    fetchAdminDashboard();
+    const id = setInterval(fetchAdminDashboard, 3000);
+    return () => clearInterval(id);
+  }, [currentScreen, fetchAdminDashboard]);
 
   // Initialize randomized 15-question deck on load
   useEffect(() => {
@@ -258,6 +297,7 @@ export default function App() {
           <LobbyScreen
             user={currentUser}
             liveParticipantsCount={participants.length}
+            competitionStatus={competitionStatus}
             onEnterArena={() => {
               setCurrentQuestionIndex(0);
               setArenaKey((k) => k + 1);
@@ -326,21 +366,52 @@ export default function App() {
         {currentScreen === 'ADMIN_DASHBOARD' && (
           <AdminDashboard
             competitionStatus={competitionStatus}
-            onUpdateStatus={setCompetitionStatus}
+            onUpdateStatus={async (nextStatus) => {
+              setCompetitionStatus(nextStatus);
+              try {
+                await fetch('/api/v1/admin/event/status', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ status: nextStatus })
+                });
+                fetchAdminDashboard();
+              } catch {}
+            }}
             participants={participants}
             incidents={incidents}
-            onDisqualifyUser={(id) => {
-              setParticipants(prev => prev.map(p => p.id === id ? { ...p, strikes: 3, status: 'DISQUALIFIED' } : p));
+            onDisqualifyUser={async (id) => {
+              try {
+                await fetch(`/api/v1/admin/participants/${id}/review`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ action: 'DISQUALIFY' })
+                });
+                fetchAdminDashboard();
+              } catch {}
             }}
-            onResetStrikes={(id) => {
-              setParticipants(prev => prev.map(p => p.id === id ? { ...p, strikes: 0, status: 'ANSWERING' } : p));
+            onResetStrikes={async (id) => {
+              try {
+                await fetch(`/api/v1/admin/participants/${id}/review`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ action: 'CLEAR_STRIKES' })
+                });
+                fetchAdminDashboard();
+              } catch {}
             }}
             onSimulateIncident={() => {
               triggerTabSwitchViolation('SIMULATED_TEST_INCIDENT');
             }}
             onSimulateScorePulse={simulateScorePulse}
             onOpenProjector={() => setCurrentScreen('PROJECTOR')}
-            onLogout={() => setCurrentScreen('ADMIN_LOGIN')}
+            onLogout={async () => {
+              await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+              setIsAdminAuth(false);
+              setCurrentScreen('ADMIN_LOGIN');
+            }}
           />
         )}
 

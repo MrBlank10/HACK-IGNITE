@@ -9,29 +9,37 @@ export default function AdminLogin({ onLoginSuccess, onSwitchToStudent }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     soundEngine.playBlip();
     setError('');
 
     if (!passkey.trim()) {
-      setError('ENTER ROOT ADMINISTRATIVE PASSKEY');
+      setError('ENTER ADMINISTRATIVE PIN');
       soundEngine.playError();
       return;
     }
 
     setLoading(true);
-    setTimeout(() => {
-      // Demo passkey check
-      if (passkey === 'admin' || passkey === 'CARE_ROOT_2026' || passkey === 'hackarena') {
-        soundEngine.playSuccess();
-        onLoginSuccess();
-      } else {
-        setLoading(false);
-        setError('INVALID PASSKEY. ACCESS ATTEMPT LOGGED.');
-        soundEngine.playError();
+    try {
+      const res = await fetch('/api/v1/auth/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ pin: passkey.trim() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'INVALID ADMIN PIN. ACCESS DENIED.');
       }
-    }, 600);
+      soundEngine.playSuccess();
+      onLoginSuccess();
+    } catch (err) {
+      setError(err.message || 'INVALID ADMIN PIN');
+      soundEngine.playError();
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -73,20 +81,13 @@ export default function AdminLogin({ onLoginSuccess, onSwitchToStudent }) {
                   type="password"
                   value={passkey}
                   onChange={(e) => setPasskey(e.target.value)}
-                  placeholder="Enter passkey (e.g. admin)"
+                  placeholder="Enter admin PIN"
                   className="w-full bg-blackout-surface border border-blackout-border focus:border-terminal-green text-terminal-green text-sm font-mono pl-9 pr-3 py-2.5 outline-none tracking-widest"
                   autoFocus
                 />
               </div>
-              <div className="flex justify-between items-center mt-1.5 text-[11px] text-zinc-500 font-mono">
-                <span>Default Demo Key: <b className="text-terminal-green">admin</b></span>
-                <button
-                  type="button"
-                  onClick={() => setPasskey('admin')}
-                  className="text-terminal-dimGreen hover:text-terminal-green underline"
-                >
-                  Fill Demo
-                </button>
+              <div className="mt-1.5 text-[11px] text-zinc-500 font-mono">
+                <span>Authorized CARE Arena Administrators only.</span>
               </div>
             </div>
 

@@ -12,6 +12,7 @@ import {
   getLeaderboard
 } from '../services/competitionService.js';
 import { reportViolation } from '../services/antiCheatService.js';
+import { createSqliteAdminStore, createSupabaseAdminStore } from '../services/adminStore.js';
 
 const submitSchema = z.object({
   assignmentId: z.string().min(1, 'assignmentId is required'),
@@ -24,10 +25,25 @@ const violationSchema = z.object({
   metadata: z.record(z.unknown()).optional()
 });
 
-export function createArenaRouter({ db, getIo = () => null }) {
+export function createArenaRouter({ db = null, supabase = null, getIo = () => null }) {
   const router = Router();
+  const adminStore = supabase ? createSupabaseAdminStore(supabase) : createSqliteAdminStore(db);
 
   router.use(requireAuth, requireRole('STUDENT'));
+
+  // Poll competition status (LOBBY, RUNNING, PAUSED, ENDED)
+  router.get('/status', async (req, res, next) => {
+    try {
+      const event = await adminStore.ensureEvent();
+      const participants = await adminStore.getParticipants();
+      return res.status(200).json({
+        eventStatus: event.status,
+        onlineCount: participants.length
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
 
   // Get or create the student's persisted 15-question assignment (never exposes answer keys)
   router.get('/assignment', (req, res) => {

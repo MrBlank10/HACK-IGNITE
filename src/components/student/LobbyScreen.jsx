@@ -4,7 +4,13 @@ import { Radio, Users, Clock, Zap, ShieldAlert, Play, Volume2, CheckCircle2 } fr
 import TerminalBox from '../common/TerminalBox';
 import { soundEngine } from '../../utils/soundEngine';
 
-export default function LobbyScreen({ user, onEnterArena, liveParticipantsCount = 18 }) {
+export default function LobbyScreen({
+  user,
+  onEnterArena,
+  liveParticipantsCount = 1,
+  competitionStatus = 'LOBBY'
+}) {
+  const isArenaOpen = competitionStatus === 'RUNNING';
   const [testedAudio, setTestedAudio] = useState(false);
 
   const testAudioEffect = (type) => {
@@ -156,19 +162,29 @@ export default function LobbyScreen({ user, onEnterArena, liveParticipantsCount 
         </div>
       </TerminalBox>
 
-      {/* Launch Arena Button */}
+      {/* Launch Arena Button (Gated by Admin) */}
       <div className="pt-2">
         <motion.button
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.99 }}
+          whileHover={isArenaOpen ? { scale: 1.01 } : {}}
+          whileTap={isArenaOpen ? { scale: 0.99 } : {}}
+          disabled={!isArenaOpen}
           onClick={() => {
+            if (!isArenaOpen) return;
             soundEngine.playSuccess();
             onEnterArena();
           }}
-          className="w-full py-4 bg-terminal-green hover:bg-terminal-green/90 text-blackout-bg font-pixel text-sm sm:text-base font-bold tracking-wider transition-all flex items-center justify-center gap-3 shadow-terminal-glow-lg border-2 border-terminal-green"
+          className={`w-full py-4 font-pixel text-xs sm:text-base font-bold tracking-wider transition-all flex items-center justify-center gap-3 border-2 ${
+            isArenaOpen
+              ? 'bg-terminal-green hover:bg-terminal-green/90 text-blackout-bg shadow-terminal-glow-lg border-terminal-green cursor-pointer'
+              : 'bg-blackout-card text-zinc-400 border-blackout-border cursor-not-allowed opacity-80'
+          }`}
         >
           <Play className="w-5 h-5 fill-current" />
-          <span>ENTER ARENA // START COMPETITION</span>
+          <span>
+            {isArenaOpen
+              ? 'ENTER ARENA // START COMPETITION'
+              : `ARENA ${competitionStatus} // AWAITING ADMIN TO START`}
+          </span>
         </motion.button>
       </div>
     </div>

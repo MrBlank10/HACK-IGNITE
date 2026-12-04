@@ -29,8 +29,8 @@ export function createApp({ db = null, supabase = null, emailAdapter, rateLimitO
   });
 
   app.use('/api/v1/auth', createAuthRouter({ db, supabase, emailAdapter, rateLimiters }));
-  app.use('/api/v1/admin', createAdminRouter({ db, getIo }));
-  app.use('/api/v1/arena', createArenaRouter({ db, getIo }));
+  app.use('/api/v1/admin', createAdminRouter({ db, supabase, getIo }));
+  app.use('/api/v1/arena', createArenaRouter({ db, supabase, getIo }));
 
   // Centralized error handler (never leak stack traces or secrets)
   app.use((err, req, res, next) => {

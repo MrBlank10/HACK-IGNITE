@@ -33,7 +33,7 @@ export default function FinalResultsScreen({
 
         <div>
           <div className="inline-block px-3 py-1 bg-blackout-card border border-terminal-green text-terminal-green text-xs font-mono mb-2 shadow-terminal-glow">
-            COMPETITION CONCLUDED // HACK ARENA COMPLETE
+            COMPETITION CONCLUDED // HACK-IGNITE COMPLETE
           </div>
           <h1 className="font-pixel text-xl sm:text-2xl text-terminal-green text-glow">
             CONGRATULATIONS, @{user?.nickname || 'HACKER'}!

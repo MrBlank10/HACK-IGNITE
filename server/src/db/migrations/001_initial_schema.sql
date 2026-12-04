@@ -1,4 +1,4 @@
--- HACK ARENA Initial Database Schema (SQLite)
+-- HACK-IGNITE Initial Database Schema (SQLite)
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,

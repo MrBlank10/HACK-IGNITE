@@ -62,7 +62,7 @@ export default function ProjectorMode({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-pixel text-xs sm:text-base xl:text-xl text-terminal-green text-glow tracking-wider truncate">
-                  HACK ARENA // 4K PROJECTOR FEED
+                  HACK-IGNITE // 4K PROJECTOR FEED
                 </h1>
                 <span className={`px-2 py-0.5 text-[9px] font-pixel flex-shrink-0 ${
                   competitionStatus === 'RUNNING' ? 'bg-terminal-green text-blackout-bg font-bold animate-pulse' :

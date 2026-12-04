@@ -54,7 +54,7 @@ export default function AdminLogin({ onLoginSuccess, onSwitchToStudent }) {
             ADMIN COMMAND
           </h1>
           <p className="text-xs text-terminal-dimGreen font-mono">
-            CARE HACK ARENA ORCHESTRATION CONSOLE
+            CARE HACK-IGNITE ORCHESTRATION CONSOLE
           </p>
         </div>
 

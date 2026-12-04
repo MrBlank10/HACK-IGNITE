@@ -16,7 +16,7 @@ export function ensureDefaultEvent(db) {
   const id = 'evt_hack_arena_main';
   db.prepare(`
     INSERT INTO events (id, title, status, question_duration_ms, transition_duration_ms)
-    VALUES (?, 'HACK ARENA // CARE CODING CHAMPIONSHIP', 'LOBBY', 10000, 2000)
+    VALUES (?, 'HACK-IGNITE // CARE CODING CHAMPIONSHIP', 'LOBBY', 10000, 2000)
   `).run(id);
 
   return db.prepare('SELECT * FROM events WHERE id = ?').get(id);

@@ -16,7 +16,7 @@ export default function BootupScreen({ onComplete }) {
     { text: "CONNECTING WEBSOCKET PROTOCOL TO /arena .......... [ OK ]", delay: 1700 },
     { text: "LOADING KOLLYWOOD & CRICKET QUESTION PACKS ....... [ OK ]", delay: 2000 },
     { text: "CALIBRATING 10s SERVER-AUTHORITATIVE CHRONOMETER .. [ OK ]", delay: 2300 },
-    { text: "SYSTEM READY. LAUNCHING HACK ARENA CLIENT ........ [ READY ]", delay: 2600 }
+    { text: "SYSTEM READY. LAUNCHING HACK-IGNITE CLIENT ........ [ READY ]", delay: 2600 }
   ];
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function BootupScreen({ onComplete }) {
         <div className="flex items-center gap-2 min-w-0">
           <Terminal className="w-5 h-5 text-terminal-green animate-pulse flex-shrink-0" />
           <span className="font-pixel text-[11px] sm:text-sm text-terminal-green text-glow truncate">
-            HACK ARENA // BOOT SEQUENCE
+            HACK-IGNITE // BOOT SEQUENCE
           </span>
         </div>
         <button
@@ -86,7 +86,7 @@ export default function BootupScreen({ onComplete }) {
           )}
         </div>
 
-        {/* HACK ARENA Logo Reveal */}
+        {/* HACK-IGNITE Logo Reveal */}
         {progress >= 90 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -94,8 +94,8 @@ export default function BootupScreen({ onComplete }) {
             transition={{ duration: 0.35 }}
             className="mt-4 py-3 border border-terminal-green/60 bg-terminal-green/10 text-center shadow-terminal-glow"
           >
-            <div className="font-pixel text-base sm:text-xl text-terminal-green text-glow tracking-widest glitch-active" data-text="HACK ARENA">
-              HACK ARENA
+            <div className="font-pixel text-base sm:text-xl text-terminal-green text-glow tracking-widest glitch-active" data-text="HACK-IGNITE">
+              HACK-IGNITE
             </div>
             <div className="text-[10px] font-mono text-terminal-dimGreen mt-1">
               BLACKOUT TERMINAL // INITIALIZED

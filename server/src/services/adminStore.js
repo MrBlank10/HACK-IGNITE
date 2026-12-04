@@ -6,7 +6,7 @@ export function createSqliteAdminStore(db) {
       let ev = db.prepare('SELECT * FROM events WHERE id = ?').get(DEFAULT_EVENT_ID);
       if (!ev) {
         db.prepare(
-          "INSERT INTO events (id, title, status, question_duration_ms, transition_duration_ms) VALUES (?, 'HACK ARENA // CARE CODING CHAMPIONSHIP', 'LOBBY', 15000, 2000)"
+          "INSERT INTO events (id, title, status, question_duration_ms, transition_duration_ms) VALUES (?, 'HACK-IGNITE // CARE CODING CHAMPIONSHIP', 'LOBBY', 15000, 2000)"
         ).run(DEFAULT_EVENT_ID);
         ev = db.prepare('SELECT * FROM events WHERE id = ?').get(DEFAULT_EVENT_ID);
       }
@@ -124,7 +124,7 @@ export function createSupabaseAdminStore(supabase) {
         .from('events')
         .insert({
           id: DEFAULT_EVENT_ID,
-          title: 'HACK ARENA // CARE CODING CHAMPIONSHIP',
+          title: 'HACK-IGNITE // CARE CODING CHAMPIONSHIP',
           status: 'LOBBY',
           question_duration_ms: 15000,
           transition_duration_ms: 2000

@@ -37,7 +37,7 @@ export default function Header({
           <div>
             <div className="flex items-center gap-2">
               <span className="font-pixel text-xs sm:text-sm text-terminal-green tracking-wider text-glow">
-                HACK ARENA
+                HACK-IGNITE
               </span>
               <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] bg-terminal-green/10 text-terminal-dimGreen border border-terminal-dimGreen/30 font-pixel">
                 v2.4

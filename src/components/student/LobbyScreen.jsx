@@ -37,7 +37,7 @@ export default function LobbyScreen({
             WELCOME, @{user?.nickname || 'PARTICIPANT'}
           </h2>
           <p className="text-xs sm:text-sm text-terminal-dimGreen font-mono">
-            CONNECTED TO THE HACK ARENA ENGINE. COMPETITION ORCHESTRATION IS PRIMED.
+            CONNECTED TO THE HACK-IGNITE ENGINE. COMPETITION ORCHESTRATION IS PRIMED.
           </p>
 
           {/* Quick Metrics */}

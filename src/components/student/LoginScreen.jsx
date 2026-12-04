@@ -178,7 +178,7 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
             <span className="font-pixel text-[10px] text-terminal-green">CARE CODING ARENA // GATEWAY</span>
           </div>
           <h1 className="font-pixel text-lg sm:text-xl text-terminal-green tracking-wider text-glow mb-1">
-            HACK ARENA
+            HACK-IGNITE
           </h1>
           <div className="flex justify-center">
             <p className="text-[11px] sm:text-xs text-terminal-dimGreen font-mono typewriter-effect">

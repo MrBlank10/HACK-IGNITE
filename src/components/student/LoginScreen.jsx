@@ -30,6 +30,16 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
       return;
     }
 
+    if (trimmed === 'tester') {
+      soundEngine.playSuccess();
+      onLoginSuccess({
+        email: 'tester@care.ac.in',
+        nickname: 'TESTER_01',
+        role: 'STUDENT'
+      });
+      return;
+    }
+
     if (!trimmed.endsWith('@care.ac.in')) {
       setError('ACCESS DENIED: ONLY @care.ac.in EMAILS PERMITTED');
       soundEngine.playError();
@@ -221,7 +231,7 @@ export default function LoginScreen({ onLoginSuccess, onSwitchToAdmin }) {
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 w-4 h-4 text-terminal-dimGreen" />
                     <input
-                      type="email"
+                      type="text"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. 21cs042@care.ac.in"

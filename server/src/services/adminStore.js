@@ -93,6 +93,18 @@ export function createSqliteAdminStore(db) {
           "UPDATE event_participants SET strikes = 3, is_disqualified = 1, disqualified_reason = ?, status = 'DISQUALIFIED' WHERE event_id = ? AND user_id = ?"
         ).run(reason || 'Manually disqualified by admin', DEFAULT_EVENT_ID, userId);
       }
+    },
+
+    async clearHistory() {
+      await this.ensureEvent();
+      db.prepare('DELETE FROM security_incidents WHERE event_id = ?').run(DEFAULT_EVENT_ID);
+      db.prepare('DELETE FROM attempts WHERE event_id = ?').run(DEFAULT_EVENT_ID);
+      db.prepare('DELETE FROM student_question_assignments WHERE event_id = ?').run(DEFAULT_EVENT_ID);
+      db.prepare('DELETE FROM event_participants WHERE event_id = ?').run(DEFAULT_EVENT_ID);
+      db.prepare(
+        "UPDATE events SET status = 'LOBBY', started_at = NULL, paused_at = NULL, ended_at = NULL WHERE id = ?"
+      ).run(DEFAULT_EVENT_ID);
+      return this.ensureEvent();
     }
   };
 }
@@ -242,6 +254,22 @@ export function createSupabaseAdminStore(supabase) {
           .eq('user_id', userId);
         if (error) throw error;
       }
+    },
+
+    async clearHistory() {
+      await this.ensureEvent();
+      await supabase.from('security_incidents').delete().eq('event_id', DEFAULT_EVENT_ID);
+      await supabase.from('attempts').delete().eq('event_id', DEFAULT_EVENT_ID);
+      await supabase.from('student_question_assignments').delete().eq('event_id', DEFAULT_EVENT_ID);
+      await supabase.from('event_participants').delete().eq('event_id', DEFAULT_EVENT_ID);
+      const { data, error } = await supabase
+        .from('events')
+        .update({ status: 'LOBBY', started_at: null, paused_at: null, ended_at: null })
+        .eq('id', DEFAULT_EVENT_ID)
+        .select('*')
+        .single();
+      if (error) throw error;
+      return data;
     }
   };
 }

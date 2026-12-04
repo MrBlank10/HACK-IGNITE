@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Pause, Square, Monitor, Users, HelpCircle, ShieldAlert, Trophy, LogOut, BarChart3 } from 'lucide-react';
+import { Play, Pause, Square, Monitor, Users, HelpCircle, ShieldAlert, Trophy, LogOut, BarChart3, RotateCcw } from 'lucide-react';
 import TerminalBox from '../common/TerminalBox';
 import LiveLeaderboardView from '../common/LiveLeaderboardView';
 import ParticipantsView from './ParticipantsView';
@@ -16,6 +16,7 @@ export default function AdminDashboard({
   onResetStrikes,
   onSimulateIncident,
   onSimulateScorePulse,
+  onClearHistory,
   onOpenProjector,
   onLogout
 }) {
@@ -100,6 +101,22 @@ export default function AdminDashboard({
             <Monitor className="w-3.5 h-3.5" />
             <span>4K PROJECTOR</span>
           </button>
+
+          {onClearHistory && (
+            <button
+              onClick={() => {
+                if (window.confirm('Clear all scores, attempts, and anti-cheat incidents and reset arena to LOBBY?')) {
+                  soundEngine.playStrikeAlarm();
+                  onClearHistory();
+                }
+              }}
+              className="px-2.5 sm:px-3 py-2 border border-terminal-red/70 hover:bg-terminal-red/10 text-terminal-red font-pixel text-[10px] sm:text-xs flex items-center gap-1.5"
+              title="Clear all scores, attempts, and security incidents"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>CLEAR HISTORY</span>
+            </button>
+          )}
 
           <button
             onClick={() => {

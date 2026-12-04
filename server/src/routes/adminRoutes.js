@@ -69,6 +69,20 @@ export function createAdminRouter({ db = null, supabase = null }) {
     }
   });
 
+  router.post('/event/reset', async (req, res, next) => {
+    try {
+      const updated = await store.clearHistory();
+      const participants = await store.getParticipants();
+      return res.status(200).json({
+        eventStatus: updated.status,
+        participants,
+        incidents: []
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   router.get('/incidents', async (req, res, next) => {
     try {
       const event = await store.ensureEvent();

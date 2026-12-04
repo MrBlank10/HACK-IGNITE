@@ -406,6 +406,20 @@ export default function App() {
               triggerTabSwitchViolation('SIMULATED_TEST_INCIDENT');
             }}
             onSimulateScorePulse={simulateScorePulse}
+            onClearHistory={async () => {
+              try {
+                const res = await fetch('/api/v1/admin/event/reset', {
+                  method: 'POST',
+                  credentials: 'include'
+                });
+                if (res.ok) {
+                  const data = await res.json();
+                  setCompetitionStatus(data.eventStatus || 'LOBBY');
+                  if (Array.isArray(data.participants)) setParticipants(data.participants);
+                  setIncidents([]);
+                }
+              } catch {}
+            }}
             onOpenProjector={() => setCurrentScreen('PROJECTOR')}
             onLogout={async () => {
               await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});

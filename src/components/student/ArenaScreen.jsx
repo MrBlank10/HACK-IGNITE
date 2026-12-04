@@ -88,12 +88,15 @@ export default function ArenaScreen({
   useEffect(() => {
     if (showBossCinematic || isAnswered || !currentQuestion) return;
 
-    if (timeLeft <= 3.0 && timeLeft > 0) {
+    if (timeLeft > 0) {
       const wholeSec = Math.ceil(timeLeft);
       if (wholeSec !== lastWholeSecRef.current) {
         lastWholeSecRef.current = wholeSec;
-        soundEngine.playTick(true);
+        soundEngine.playTick(timeLeft <= 3.0);
       }
+    }
+
+    if (timeLeft <= 3.0 && timeLeft > 0) {
       if (!emergencySirenActive.current) {
         emergencySirenActive.current = true;
         soundEngine.startSiren();

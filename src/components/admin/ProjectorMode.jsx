@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Maximize2, Minimize2, Trophy, Terminal, Radio, Zap, ArrowUp, ArrowDown, Minus, Play, Pause } from 'lucide-react';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { Maximize2, Minimize2, Trophy, Terminal, Radio, Zap, ArrowUp, ArrowDown, Minus, Crown } from 'lucide-react';
+import RollingNumber from '../common/RollingNumber';
 import { soundEngine } from '../../utils/soundEngine';
 
 export default function ProjectorMode({ 
   participants = [], 
   competitionStatus = 'RUNNING',
-  onSimulatePulse,
   onClose 
 }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [autoPulse, setAutoPulse] = useState(false);
   const [clock, setClock] = useState(new Date().toLocaleTimeString());
 
   useEffect(() => {
@@ -19,14 +18,6 @@ export default function ProjectorMode({
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    if (!autoPulse || !onSimulatePulse) return;
-    const pulseTimer = setInterval(() => {
-      onSimulatePulse();
-    }, 2800);
-    return () => clearInterval(pulseTimer);
-  }, [autoPulse, onSimulatePulse]);
 
   const toggleFullscreen = () => {
     soundEngine.playBlip();
@@ -79,23 +70,10 @@ export default function ProjectorMode({
 
           {/* Controls */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            {onSimulatePulse && (
-              <button
-                onClick={() => {
-                  soundEngine.playBlip();
-                  setAutoPulse(p => !p);
-                }}
-                className={`px-2.5 py-1.5 border text-[10px] font-pixel flex items-center gap-1 transition-all ${
-                  autoPulse
-                    ? 'bg-terminal-green text-blackout-bg border-terminal-green font-bold shadow-terminal-glow'
-                    : 'border-terminal-dimGreen text-terminal-green hover:border-terminal-green'
-                }`}
-                title="Toggle Live Simulated Score Updates"
-              >
-                {autoPulse ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                <span>{autoPulse ? 'LIVE SIM: ON' : 'LIVE SIM'}</span>
-              </button>
-            )}
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-terminal-green/10 border border-terminal-green/40 text-[10px] font-pixel text-terminal-green">
+              <span className="w-2 h-2 rounded-full bg-terminal-green animate-ping" />
+              <span>REAL-TIME</span>
+            </div>
             <div className="hidden sm:block font-pixel text-[11px] text-terminal-green px-2.5 py-1.5 bg-blackout-card border border-terminal-green/30">
               {clock}
             </div>
@@ -138,7 +116,7 @@ export default function ProjectorMode({
                     {top3[1]?.nickname || '---'}
                   </span>
                   <span className="font-pixel text-[11px] xl:text-xs text-terminal-green mb-1.5">
-                    {top3[1]?.score ?? 0}
+                    <RollingNumber value={top3[1]?.score ?? 0} duration={500} />
                   </span>
                   <div className="w-full h-24 xl:h-32 bg-blackout-surface border-t-2 border-l-2 border-r-2 border-zinc-400 flex flex-col justify-between p-1.5">
                     <span className="font-pixel text-xs xl:text-sm text-zinc-400">#2</span>
@@ -148,12 +126,12 @@ export default function ProjectorMode({
 
                 {/* 1st Place (Center / Tallest) */}
                 <div className="flex flex-col items-center overflow-hidden w-full px-1">
-                  <Trophy className="w-5 h-5 xl:w-6 xl:h-6 text-yellow-400 mb-1 animate-bounce" />
+                  <Crown className="w-5 h-5 xl:w-7 xl:h-7 text-yellow-400 mb-1 animate-bounce drop-shadow-[0_0_10px_rgba(250,204,21,0.7)]" />
                   <span className="font-pixel text-[10px] xl:text-xs text-yellow-400 font-bold truncate w-full mb-1 text-glow block" title={top3[0]?.nickname}>
                     {top3[0]?.nickname || '---'}
                   </span>
                   <span className="font-pixel text-xs xl:text-sm text-terminal-green mb-1.5 text-glow">
-                    {top3[0]?.score ?? 0}
+                    <RollingNumber value={top3[0]?.score ?? 0} duration={500} />
                   </span>
                   <div className="w-full h-32 xl:h-44 bg-terminal-green/15 border-t-2 border-l-2 border-r-2 border-terminal-green flex flex-col justify-between p-1.5 shadow-terminal-glow">
                     <span className="font-pixel text-base xl:text-lg text-yellow-400 font-bold">#1</span>
@@ -167,7 +145,7 @@ export default function ProjectorMode({
                     {top3[2]?.nickname || '---'}
                   </span>
                   <span className="font-pixel text-[11px] xl:text-xs text-terminal-green mb-1.5">
-                    {top3[2]?.score ?? 0}
+                    <RollingNumber value={top3[2]?.score ?? 0} duration={500} />
                   </span>
                   <div className="w-full h-20 xl:h-24 bg-blackout-surface border-t-2 border-l-2 border-r-2 border-amber-700 flex flex-col justify-between p-1.5">
                     <span className="font-pixel text-xs xl:text-sm text-amber-600">#3</span>
@@ -204,73 +182,81 @@ export default function ProjectorMode({
 
             {/* Dynamic Animated List - fits all 10 rows at 1366x768 & 1920x1080 */}
             <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between gap-1 pr-0.5">
-              <AnimatePresence>
-                {top10.map((item, index) => {
-                  const isDq = item.strikes >= 3 || item.status === 'DISQUALIFIED';
-                  const delta = item.rankDelta || 0;
-                  return (
-                    <motion.div
-                      key={item.id || item.nickname}
-                      layout
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ type: "spring", stiffness: 350, damping: 26 }}
-                      className={`flex items-center justify-between px-2.5 py-1.5 2xl:py-2 border text-xs font-mono transition-colors ${
-                        index === 0
-                          ? 'bg-terminal-green/20 border-terminal-green shadow-terminal-glow'
-                          : isDq
-                            ? 'bg-terminal-red/10 border-terminal-red/50 text-terminal-red'
-                            : 'bg-blackout-surface border-blackout-border'
-                      }`}
-                    >
-                      {/* Rank Badge, Delta & Name */}
-                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-                        <span className={`w-7 font-pixel text-[10px] sm:text-xs text-center flex-shrink-0 ${
-                          index === 0 ? 'text-yellow-400 font-bold' :
-                          index === 1 ? 'text-zinc-300 font-bold' :
-                          index === 2 ? 'text-amber-600 font-bold' :
-                          'text-zinc-500'
-                        }`}>
-                          #{index + 1}
-                        </span>
-
-                        <span className="w-4 flex items-center justify-center flex-shrink-0">
-                          {delta > 0 ? (
-                            <ArrowUp className="w-3 h-3 text-terminal-green" />
-                          ) : delta < 0 ? (
-                            <ArrowDown className="w-3 h-3 text-terminal-red" />
-                          ) : (
-                            <Minus className="w-2.5 h-2.5 text-zinc-700" />
-                          )}
-                        </span>
-
-                        <div className="min-w-0 flex-1 flex items-center gap-2">
-                          <span className="font-semibold text-terminal-green tracking-wider text-xs xl:text-sm truncate" title={item.nickname}>
-                            {item.nickname}
-                          </span>
-                          {isDq && (
-                            <span className="px-1 py-0.5 bg-terminal-red text-blackout-bg font-pixel text-[8px] flex-shrink-0">
-                              DQ
+              {top10.length === 0 ? (
+                <div className="my-auto text-center py-8 text-xs font-mono text-zinc-500">
+                  AWAITING PARTICIPANTS TO JOIN THE ARENA...
+                </div>
+              ) : (
+                <LayoutGroup>
+                  <AnimatePresence>
+                    {top10.map((item, index) => {
+                      const isDq = item.strikes >= 3 || item.status === 'DISQUALIFIED';
+                      const delta = item.rankDelta || 0;
+                      return (
+                        <motion.div
+                          key={item.id || item.nickname}
+                          layout
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                          className={`flex items-center justify-between px-2.5 py-1.5 2xl:py-2 border text-xs font-mono transition-colors ${
+                            index === 0
+                              ? 'bg-terminal-green/20 border-terminal-green shadow-terminal-glow'
+                              : isDq
+                                ? 'bg-terminal-red/10 border-terminal-red/50 text-terminal-red'
+                                : 'bg-blackout-surface border-blackout-border'
+                          }`}
+                        >
+                          {/* Rank Badge, Delta & Name */}
+                          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                            <span className={`w-7 font-pixel text-[10px] sm:text-xs text-center flex-shrink-0 ${
+                              index === 0 ? 'text-yellow-400 font-bold' :
+                              index === 1 ? 'text-zinc-300 font-bold' :
+                              index === 2 ? 'text-amber-600 font-bold' :
+                              'text-zinc-500'
+                            }`}>
+                              #{index + 1}
                             </span>
-                          )}
-                          <span className="hidden xl:inline text-[10px] text-zinc-500 flex-shrink-0">
-                            Q{item.currentQuestion}/15 • {item.accuracy || 85}%
-                          </span>
-                        </div>
-                      </div>
 
-                      {/* Score */}
-                      <div className="text-right flex-shrink-0 pl-2 flex items-baseline gap-1">
-                        <span className="font-pixel text-xs xl:text-sm text-terminal-green text-glow">
-                          {item.score}
-                        </span>
-                        <span className="text-[9px] text-zinc-500">PTS</span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+                            <span className="w-4 flex items-center justify-center flex-shrink-0">
+                              {delta > 0 ? (
+                                <ArrowUp className="w-3 h-3 text-terminal-green" />
+                              ) : delta < 0 ? (
+                                <ArrowDown className="w-3 h-3 text-terminal-red" />
+                              ) : (
+                                <Minus className="w-2.5 h-2.5 text-zinc-700" />
+                              )}
+                            </span>
+
+                            <div className="min-w-0 flex-1 flex items-center gap-2">
+                              <span className="font-semibold text-terminal-green tracking-wider text-xs xl:text-sm truncate" title={item.nickname}>
+                                {item.nickname}
+                              </span>
+                              {isDq && (
+                                <span className="px-1 py-0.5 bg-terminal-red text-blackout-bg font-pixel text-[8px] flex-shrink-0">
+                                  DQ
+                                </span>
+                              )}
+                              <span className="hidden xl:inline text-[10px] text-zinc-500 flex-shrink-0">
+                                {item.status} • {item.strikes} Strikes
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Score */}
+                          <div className="text-right flex-shrink-0 pl-2 flex items-baseline gap-1">
+                            <span className="font-pixel text-xs xl:text-sm text-terminal-green text-glow">
+                              <RollingNumber value={item.score} duration={500} />
+                            </span>
+                            <span className="text-[9px] text-zinc-500">PTS</span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </LayoutGroup>
+              )}
             </div>
           </div>
         </main>
@@ -282,11 +268,15 @@ export default function ProjectorMode({
             <span>LIVE TICKER</span>
           </div>
           <div className="flex gap-8 text-terminal-dimGreen whitespace-nowrap overflow-x-auto no-scrollbar text-[11px]">
-            <span>• @THALA_FINISHER_07 answered Q15 (+146 pts)</span>
-            <span>• @CHITTI_RELOADED entered Final Boss Round</span>
-            <span>• @ANNIYAN_SPLIT incurred Strike 2/3 (Tab-Switch Warning)</span>
-            <span>• @ROHIT_PULL_SHOT scored speed bonus +48 pts</span>
-            <span>• @DEV_IN_THE_DARK Disqualified (3 Strikes Enforced)</span>
+            {top10.length === 0 ? (
+              <span>• HACK-IGNITE AUDITORIUM FEED ONLINE — WAITING FOR PARTICIPANTS TO SCORE</span>
+            ) : (
+              top10.slice(0, 5).map((p, idx) => (
+                <span key={p.id || p.nickname}>
+                  • #{idx + 1} @{p.nickname} — {p.score} PTS ({p.status})
+                </span>
+              ))
+            )}
           </div>
         </footer>
       </div>

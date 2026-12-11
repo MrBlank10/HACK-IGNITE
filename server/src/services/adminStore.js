@@ -106,6 +106,22 @@ export function createSqliteAdminStore(db) {
         "UPDATE events SET status = 'LOBBY', started_at = NULL, paused_at = NULL, ended_at = NULL WHERE id = ?"
       ).run(DEFAULT_EVENT_ID);
       return this.ensureEvent();
+    },
+
+    async recordProgress(userId, { addedPoints = 0, status = 'ANSWERING' }) {
+      await this.ensureEvent();
+      const existing = db
+        .prepare('SELECT id, score FROM event_participants WHERE event_id = ? AND user_id = ?')
+        .get(DEFAULT_EVENT_ID, userId);
+      if (!existing) {
+        db.prepare(
+          'INSERT INTO event_participants (id, event_id, user_id, score, strikes, is_disqualified, status) VALUES (?, ?, ?, ?, 0, 0, ?)'
+        ).run(`ep_${userId}`, DEFAULT_EVENT_ID, userId, addedPoints, status);
+      } else {
+        db.prepare(
+          'UPDATE event_participants SET score = score + ?, status = ? WHERE event_id = ? AND user_id = ?'
+        ).run(addedPoints, status, DEFAULT_EVENT_ID, userId);
+      }
     }
   };
 }
@@ -272,6 +288,33 @@ export function createSupabaseAdminStore(supabase) {
         .single();
       if (error) throw error;
       return data;
+    },
+
+    async recordProgress(userId, { addedPoints = 0, status = 'ANSWERING' }) {
+      await this.ensureEvent();
+      const { data: existing } = await supabase
+        .from('event_participants')
+        .select('id, score')
+        .eq('event_id', DEFAULT_EVENT_ID)
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (!existing) {
+        await supabase.from('event_participants').insert({
+          event_id: DEFAULT_EVENT_ID,
+          user_id: userId,
+          score: addedPoints,
+          strikes: 0,
+          is_disqualified: false,
+          status
+        });
+      } else {
+        await supabase
+          .from('event_participants')
+          .update({ score: (existing.score || 0) + addedPoints, status })
+          .eq('event_id', DEFAULT_EVENT_ID)
+          .eq('user_id', userId);
+      }
     }
   };
 }

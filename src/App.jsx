@@ -221,7 +221,16 @@ export default function App() {
   const handleAnswerSubmit = useCallback((result) => {
     setUserScore((prev) => prev + result.totalPoints);
     syncUserInRoster(currentUser, result.totalPoints, currentQuestionIndex + 1);
-  }, [currentUser, currentQuestionIndex, syncUserInRoster]);
+    fetch('/api/v1/arena/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        addedPoints: result.totalPoints,
+        status: currentQuestionIndex + 1 >= studentDeck.length ? 'COMPLETED' : 'ANSWERING'
+      })
+    }).catch(() => {});
+  }, [currentUser, currentQuestionIndex, studentDeck.length, syncUserInRoster]);
 
   const handleTimeout = useCallback(() => {
     syncUserInRoster(currentUser, 0, currentQuestionIndex + 1);

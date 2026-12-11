@@ -125,6 +125,18 @@ export function createArenaRouter({ db = null, supabase = null, getIo = () => nu
     }
   });
 
+  // Persist student score & status progress to Supabase/SQLite for live Admin & Projector views
+  router.post('/progress', async (req, res, next) => {
+    try {
+      const addedPoints = Math.max(0, Math.min(200, Number(req.body?.addedPoints) || 0));
+      const status = req.body?.status === 'COMPLETED' ? 'COMPLETED' : 'ANSWERING';
+      await adminStore.recordProgress(req.auth.sub, { addedPoints, status });
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   // Live leaderboard endpoint for students
   router.get('/leaderboard', (req, res) => {
     const event = ensureDefaultEvent(db);

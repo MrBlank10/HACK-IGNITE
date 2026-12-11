@@ -101,6 +101,7 @@ export function createSqliteAdminStore(db) {
       db.prepare('DELETE FROM attempts WHERE event_id = ?').run(DEFAULT_EVENT_ID);
       db.prepare('DELETE FROM student_question_assignments WHERE event_id = ?').run(DEFAULT_EVENT_ID);
       db.prepare('DELETE FROM event_participants WHERE event_id = ?').run(DEFAULT_EVENT_ID);
+      db.prepare('DELETE FROM users').run();
       db.prepare(
         "UPDATE events SET status = 'LOBBY', started_at = NULL, paused_at = NULL, ended_at = NULL WHERE id = ?"
       ).run(DEFAULT_EVENT_ID);
@@ -262,6 +263,7 @@ export function createSupabaseAdminStore(supabase) {
       await supabase.from('attempts').delete().eq('event_id', DEFAULT_EVENT_ID);
       await supabase.from('student_question_assignments').delete().eq('event_id', DEFAULT_EVENT_ID);
       await supabase.from('event_participants').delete().eq('event_id', DEFAULT_EVENT_ID);
+      await supabase.from('users').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       const { data, error } = await supabase
         .from('events')
         .update({ status: 'LOBBY', started_at: null, paused_at: null, ended_at: null })

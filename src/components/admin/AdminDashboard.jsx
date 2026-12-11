@@ -105,7 +105,7 @@ export default function AdminDashboard({
           {onClearHistory && (
             <button
               onClick={() => {
-                if (window.confirm('Clear all scores, attempts, and anti-cheat incidents and reset arena to LOBBY?')) {
+                if (window.confirm('Remove all previous players, scores, attempts, and anti-cheat incidents and reset arena to LOBBY?')) {
                   soundEngine.playStrikeAlarm();
                   onClearHistory();
                 }

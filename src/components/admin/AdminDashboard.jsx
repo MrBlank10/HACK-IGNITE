@@ -204,43 +204,55 @@ export default function AdminDashboard({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <TerminalBox title="LIVE LEADERBOARD SNAPSHOT" badge="TOP 5">
               <div className="space-y-2">
-                {participants.slice(0, 5).map((p, idx) => (
-                  <div
-                    key={p.id}
-                    className="flex items-center justify-between p-2.5 bg-blackout-surface border border-blackout-border text-xs font-mono gap-2"
-                  >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="font-pixel text-[10px] text-terminal-green w-5 flex-shrink-0">
-                        #{idx + 1}
-                      </span>
-                      <span className="font-semibold text-zinc-200 truncate" title={p.nickname}>
-                        {p.nickname}
-                      </span>
-                    </div>
-                    <div className="font-pixel text-terminal-green text-glow flex-shrink-0 whitespace-nowrap">
-                      {p.score} PTS
-                    </div>
+                {participants.length === 0 ? (
+                  <div className="p-4 text-center text-xs font-mono text-zinc-500 border border-blackout-border bg-blackout-surface">
+                    NO PARTICIPANTS JOINED YET
                   </div>
-                ))}
+                ) : (
+                  participants.slice(0, 5).map((p, idx) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between p-2.5 bg-blackout-surface border border-blackout-border text-xs font-mono gap-2"
+                    >
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <span className="font-pixel text-[10px] text-terminal-green w-5 flex-shrink-0">
+                          #{idx + 1}
+                        </span>
+                        <span className="font-semibold text-zinc-200 truncate" title={p.nickname}>
+                          {p.nickname}
+                        </span>
+                      </div>
+                      <div className="font-pixel text-terminal-green text-glow flex-shrink-0 whitespace-nowrap">
+                        {p.score} PTS
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </TerminalBox>
 
             <TerminalBox title="SECURITY FEED (LAST ALERTS)" badge="WATCHDOG" isEmergency={incidents.length > 0}>
               <div className="space-y-2">
-                {incidents.slice(0, 3).map((inc) => (
-                  <div
-                    key={inc.id}
-                    className="p-2.5 bg-blackout-surface border border-terminal-red/30 text-xs font-mono text-zinc-300"
-                  >
-                    <div className="flex flex-wrap justify-between items-center gap-1 mb-1">
-                      <span className="text-terminal-red font-bold truncate">@{inc.nickname}</span>
-                      <span className="text-[10px] text-zinc-500 flex-shrink-0">{inc.timestamp}</span>
-                    </div>
-                    <div className="text-[11px] text-zinc-400 break-words">
-                      {inc.violationType} — <span className="text-terminal-red font-semibold">{inc.actionTaken}</span>
-                    </div>
+                {incidents.length === 0 ? (
+                  <div className="p-4 text-center text-xs font-mono text-zinc-500 border border-blackout-border bg-blackout-surface">
+                    NO SECURITY INCIDENTS RECORDED
                   </div>
-                ))}
+                ) : (
+                  incidents.slice(0, 3).map((inc) => (
+                    <div
+                      key={inc.id}
+                      className="p-2.5 bg-blackout-surface border border-terminal-red/30 text-xs font-mono text-zinc-300"
+                    >
+                      <div className="flex flex-wrap justify-between items-center gap-1 mb-1">
+                        <span className="text-terminal-red font-bold truncate">@{inc.nickname}</span>
+                        <span className="text-[10px] text-zinc-500 flex-shrink-0">{inc.timestamp}</span>
+                      </div>
+                      <div className="text-[11px] text-zinc-400 break-words">
+                        {inc.violationType} — <span className="text-terminal-red font-semibold">{inc.actionTaken}</span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </TerminalBox>
           </div>

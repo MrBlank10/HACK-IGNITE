@@ -135,10 +135,10 @@ export default function ProjectorMode({
                 {/* 2nd Place */}
                 <div className="flex flex-col items-center overflow-hidden w-full px-1">
                   <span className="font-pixel text-[9px] xl:text-xs text-zinc-300 truncate w-full mb-1 block" title={top3[1]?.nickname}>
-                    {top3[1]?.nickname || 'DHONI7'}
+                    {top3[1]?.nickname || '---'}
                   </span>
                   <span className="font-pixel text-[11px] xl:text-xs text-terminal-green mb-1.5">
-                    {top3[1]?.score || 1690}
+                    {top3[1]?.score ?? 0}
                   </span>
                   <div className="w-full h-24 xl:h-32 bg-blackout-surface border-t-2 border-l-2 border-r-2 border-zinc-400 flex flex-col justify-between p-1.5">
                     <span className="font-pixel text-xs xl:text-sm text-zinc-400">#2</span>
@@ -150,10 +150,10 @@ export default function ProjectorMode({
                 <div className="flex flex-col items-center overflow-hidden w-full px-1">
                   <Trophy className="w-5 h-5 xl:w-6 xl:h-6 text-yellow-400 mb-1 animate-bounce" />
                   <span className="font-pixel text-[10px] xl:text-xs text-yellow-400 font-bold truncate w-full mb-1 text-glow block" title={top3[0]?.nickname}>
-                    {top3[0]?.nickname || 'CHITTI'}
+                    {top3[0]?.nickname || '---'}
                   </span>
                   <span className="font-pixel text-xs xl:text-sm text-terminal-green mb-1.5 text-glow">
-                    {top3[0]?.score || 1840}
+                    {top3[0]?.score ?? 0}
                   </span>
                   <div className="w-full h-32 xl:h-44 bg-terminal-green/15 border-t-2 border-l-2 border-r-2 border-terminal-green flex flex-col justify-between p-1.5 shadow-terminal-glow">
                     <span className="font-pixel text-base xl:text-lg text-yellow-400 font-bold">#1</span>
@@ -164,10 +164,10 @@ export default function ProjectorMode({
                 {/* 3rd Place */}
                 <div className="flex flex-col items-center overflow-hidden w-full px-1">
                   <span className="font-pixel text-[9px] xl:text-xs text-amber-600 truncate w-full mb-1 block" title={top3[2]?.nickname}>
-                    {top3[2]?.nickname || 'VADIVELU'}
+                    {top3[2]?.nickname || '---'}
                   </span>
                   <span className="font-pixel text-[11px] xl:text-xs text-terminal-green mb-1.5">
-                    {top3[2]?.score || 1580}
+                    {top3[2]?.score ?? 0}
                   </span>
                   <div className="w-full h-20 xl:h-24 bg-blackout-surface border-t-2 border-l-2 border-r-2 border-amber-700 flex flex-col justify-between p-1.5">
                     <span className="font-pixel text-xs xl:text-sm text-amber-600">#3</span>

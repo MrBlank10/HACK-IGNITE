@@ -29,6 +29,9 @@ export function createSmtpEmailAdapter(smtpConfig = env.smtp, from = env.emailFr
   }
 
   const transporter = nodemailer.createTransport({
+    pool: true,
+    maxConnections: 5,
+    maxMessages: 100,
     host: smtpConfig.host,
     port: smtpConfig.port,
     secure: smtpConfig.secure,

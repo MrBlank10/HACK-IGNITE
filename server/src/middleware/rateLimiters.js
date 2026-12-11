@@ -1,9 +1,9 @@
 import rateLimit from 'express-rate-limit';
 
 export function createAuthRateLimiters({
-  otpRequestMax = 5,
-  otpVerifyMax = 10,
-  adminLoginMax = 10,
+  otpRequestMax = 200,
+  otpVerifyMax = 300,
+  adminLoginMax = 30,
   windowMs = 15 * 60 * 1000
 } = {}) {
   const otpRequestLimiter = rateLimit({

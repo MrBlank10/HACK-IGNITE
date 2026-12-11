@@ -88,6 +88,28 @@ export default function App() {
     return () => clearInterval(id);
   }, [currentScreen, fetchAdminDashboard]);
 
+  // Poll live Hall of Fame / Leaderboard for students on Results, Leaderboard, or Ranks modal
+  useEffect(() => {
+    if (currentScreen !== 'RESULTS' && currentScreen !== 'LEADERBOARD' && !showLeaderboardModal) {
+      return undefined;
+    }
+    let active = true;
+    const fetchLb = async () => {
+      try {
+        const res = await fetch('/api/v1/arena/leaderboard', { credentials: 'include' });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (Array.isArray(data.leaderboard)) setParticipants(data.leaderboard);
+      } catch {}
+    };
+    fetchLb();
+    const id = setInterval(fetchLb, 3000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [currentScreen, showLeaderboardModal]);
+
   // Initialize randomized 15-question deck on load
   useEffect(() => {
     setStudentDeck(generateStudentDeck());
@@ -356,6 +378,7 @@ export default function App() {
             userScore={userScore}
             totalAnswered={15}
             participants={participants}
+            onViewLeaderboard={() => setCurrentScreen('LEADERBOARD')}
             onPlayAgain={handleRestartStudentGame}
           />
         )}

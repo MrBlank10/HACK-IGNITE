@@ -9,6 +9,7 @@ export default function FinalResultsScreen({
   userScore = 0, 
   totalAnswered = 15,
   participants = [],
+  onViewLeaderboard,
   onPlayAgain 
 }) {
   useEffect(() => {
@@ -144,8 +145,20 @@ export default function FinalResultsScreen({
         </div>
       </TerminalBox>
 
-      {/* Play Again / Return Button */}
-      <div className="pt-2">
+      {/* View Full Leaderboard & Play Again */}
+      <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {onViewLeaderboard && (
+          <button
+            onClick={() => {
+              soundEngine.playBlip();
+              onViewLeaderboard();
+            }}
+            className="w-full py-4 border-2 border-terminal-green text-terminal-green hover:bg-terminal-green/10 font-pixel text-xs sm:text-sm font-bold tracking-wider transition-all flex items-center justify-center gap-2"
+          >
+            <Trophy className="w-4 h-4" />
+            <span>VIEW LIVE LEADERBOARD</span>
+          </button>
+        )}
         <button
           onClick={() => {
             soundEngine.playBlip();
@@ -154,7 +167,7 @@ export default function FinalResultsScreen({
           className="w-full py-4 bg-terminal-green hover:bg-terminal-green/90 text-blackout-bg font-pixel text-xs sm:text-sm font-bold tracking-wider transition-all flex items-center justify-center gap-2 shadow-terminal-glow"
         >
           <RotateCcw className="w-4 h-4" />
-          <span>RELOAD SIMULATION & RETURN TO LOBBY</span>
+          <span>RETURN TO LOBBY</span>
         </button>
       </div>
     </div>

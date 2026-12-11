@@ -137,13 +137,22 @@ export function createArenaRouter({ db = null, supabase = null, getIo = () => nu
     }
   });
 
-  // Live leaderboard endpoint for students
-  router.get('/leaderboard', (req, res) => {
-    const event = ensureDefaultEvent(db);
-    return res.status(200).json({
-      eventId: event.id,
-      leaderboard: getLeaderboard(db, event.id)
-    });
+  // Live leaderboard endpoint for students (works on both Supabase and SQLite)
+  router.get('/leaderboard', async (req, res, next) => {
+    try {
+      const event = await adminStore.ensureEvent();
+      const all = await adminStore.getParticipants();
+      const leaderboard = all
+        .filter((p) => !p.isDisqualified)
+        .sort((a, b) => b.score - a.score)
+        .map((p, idx) => ({ ...p, rank: idx + 1 }));
+      return res.status(200).json({
+        eventId: event.id,
+        leaderboard
+      });
+    } catch (err) {
+      return next(err);
+    }
   });
 
   return router;

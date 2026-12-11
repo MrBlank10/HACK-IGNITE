@@ -115,16 +115,24 @@ export default function App() {
     setStudentDeck(generateStudentDeck());
   }, []);
 
+  const lastViolationAtRef = React.useRef(0);
+
   // REAL ANTI-CHEAT WATCHDOG: Page Visibility API
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden' && currentScreen === 'ARENA') {
+        const now = Date.now();
+        if (now - lastViolationAtRef.current < 1500) return;
+        lastViolationAtRef.current = now;
         triggerTabSwitchViolation('PAGE_VISIBILITY_HIDDEN (USER SWITCHED TAB/MINIMIZED)');
       }
     };
 
     const handleWindowBlur = () => {
       if (currentScreen === 'ARENA') {
+        const now = Date.now();
+        if (now - lastViolationAtRef.current < 1500) return;
+        lastViolationAtRef.current = now;
         triggerTabSwitchViolation('WINDOW_BLUR (BROWSER FOCUS LOST)');
       }
     };

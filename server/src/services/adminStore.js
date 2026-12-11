@@ -108,11 +108,21 @@ export function createSqliteAdminStore(db) {
       return this.ensureEvent();
     },
 
+    async getParticipantRecord(userId) {
+      await this.ensureEvent();
+      return db
+        .prepare('SELECT score, strikes, is_disqualified AS isDisqualified, status FROM event_participants WHERE event_id = ? AND user_id = ?')
+        .get(DEFAULT_EVENT_ID, userId);
+    },
+
     async recordProgress(userId, { addedPoints = 0, status = 'ANSWERING' }) {
       await this.ensureEvent();
       const existing = db
-        .prepare('SELECT id, score FROM event_participants WHERE event_id = ? AND user_id = ?')
+        .prepare('SELECT id, score, status, is_disqualified FROM event_participants WHERE event_id = ? AND user_id = ?')
         .get(DEFAULT_EVENT_ID, userId);
+      if (existing && (existing.status === 'COMPLETED' || existing.is_disqualified)) {
+        return;
+      }
       if (!existing) {
         db.prepare(
           'INSERT INTO event_participants (id, event_id, user_id, score, strikes, is_disqualified, status) VALUES (?, ?, ?, ?, 0, 0, ?)'
@@ -290,14 +300,31 @@ export function createSupabaseAdminStore(supabase) {
       return data;
     },
 
+    async getParticipantRecord(userId) {
+      await this.ensureEvent();
+      const { data } = await supabase
+        .from('event_participants')
+        .select('score, strikes, is_disqualified, status')
+        .eq('event_id', DEFAULT_EVENT_ID)
+        .eq('user_id', userId)
+        .maybeSingle();
+      return data
+        ? { ...data, isDisqualified: Boolean(data.is_disqualified) }
+        : null;
+    },
+
     async recordProgress(userId, { addedPoints = 0, status = 'ANSWERING' }) {
       await this.ensureEvent();
       const { data: existing } = await supabase
         .from('event_participants')
-        .select('id, score')
+        .select('id, score, status, is_disqualified')
         .eq('event_id', DEFAULT_EVENT_ID)
         .eq('user_id', userId)
         .maybeSingle();
+
+      if (existing && (existing.status === 'COMPLETED' || existing.is_disqualified)) {
+        return;
+      }
 
       if (!existing) {
         await supabase.from('event_participants').insert({

@@ -31,14 +31,20 @@ export function createArenaRouter({ db = null, supabase = null, getIo = () => nu
 
   router.use(requireAuth, requireRole('STUDENT'));
 
-  // Poll competition status (LOBBY, RUNNING, PAUSED, ENDED)
+  // Poll competition status (LOBBY, RUNNING, PAUSED, ENDED) + participant's own status
   router.get('/status', async (req, res, next) => {
     try {
       const event = await adminStore.ensureEvent();
-      const participants = await adminStore.getParticipants();
+      const [participants, selfRecord] = await Promise.all([
+        adminStore.getParticipants(),
+        adminStore.getParticipantRecord(req.auth.sub)
+      ]);
       return res.status(200).json({
         eventStatus: event.status,
-        onlineCount: participants.length
+        onlineCount: participants.length,
+        participantStatus: selfRecord?.status || 'LOBBY',
+        participantScore: selfRecord?.score ?? 0,
+        isDisqualified: Boolean(selfRecord?.isDisqualified)
       });
     } catch (err) {
       return next(err);

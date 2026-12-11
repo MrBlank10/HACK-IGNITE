@@ -67,7 +67,7 @@ export default function LiveLeaderboardView({
               className="px-3 py-1.5 bg-terminal-green text-blackout-bg font-pixel text-[10px] font-bold flex items-center gap-1.5 shadow-terminal-glow"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>BACK TO ARENA</span>
+              <span>BACK</span>
             </button>
           )}
         </div>

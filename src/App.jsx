@@ -59,6 +59,12 @@ export default function App() {
         if (!res.ok || !active) return;
         const data = await res.json();
         if (data.eventStatus) setCompetitionStatus(data.eventStatus);
+        if (data.participantStatus === 'COMPLETED') {
+          if (typeof data.participantScore === 'number') setUserScore(data.participantScore);
+          setCurrentScreen('RESULTS');
+        } else if (data.isDisqualified || data.participantStatus === 'DISQUALIFIED') {
+          setCurrentScreen('DISQUALIFIED');
+        }
       } catch {}
     };
     poll();
@@ -367,7 +373,7 @@ export default function App() {
             currentUser={currentUser}
             isAdmin={false}
             onSimulatePulse={simulateScorePulse}
-            onBackToArena={() => setCurrentScreen('ARENA')}
+            onBackToArena={() => setCurrentScreen('RESULTS')}
           />
         )}
 

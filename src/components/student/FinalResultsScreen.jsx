@@ -145,31 +145,21 @@ export default function FinalResultsScreen({
         </div>
       </TerminalBox>
 
-      {/* View Full Leaderboard & Play Again */}
-      <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {onViewLeaderboard && (
+      {/* View Full Leaderboard (Single-attempt quiz: no replay button) */}
+      {onViewLeaderboard && (
+        <div className="pt-2">
           <button
             onClick={() => {
               soundEngine.playBlip();
               onViewLeaderboard();
             }}
-            className="w-full py-4 border-2 border-terminal-green text-terminal-green hover:bg-terminal-green/10 font-pixel text-xs sm:text-sm font-bold tracking-wider transition-all flex items-center justify-center gap-2"
+            className="w-full py-4 bg-terminal-green hover:bg-terminal-green/90 text-blackout-bg font-pixel text-xs sm:text-sm font-bold tracking-wider transition-all flex items-center justify-center gap-2 shadow-terminal-glow"
           >
             <Trophy className="w-4 h-4" />
             <span>VIEW LIVE LEADERBOARD</span>
           </button>
-        )}
-        <button
-          onClick={() => {
-            soundEngine.playBlip();
-            onPlayAgain();
-          }}
-          className="w-full py-4 bg-terminal-green hover:bg-terminal-green/90 text-blackout-bg font-pixel text-xs sm:text-sm font-bold tracking-wider transition-all flex items-center justify-center gap-2 shadow-terminal-glow"
-        >
-          <RotateCcw className="w-4 h-4" />
-          <span>RETURN TO LOBBY</span>
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
